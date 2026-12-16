@@ -1,0 +1,48 @@
+{
+  "name": "ai-website-chatbot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An embeddable AI course-advisor chat widget with BM25 retrieval, tool use and lead capture. Node.js + PostgreSQL + a background worker.",
+  "license": "MIT",
+  "author": "Kartik Kuhar",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "worker": "node src/worker.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "dev:worker": "node --env-file-if-exists=.env src/worker.js",
+    "migrate": "node src/cli/migrate.js",
+    "seed": "node src/cli/seed.js",
+    "kb:build": "node scripts/build-kb.mjs",
+    "eval": "node scripts/eval.mjs",
+    "eval:retrieval": "node scripts/eval-retrieval.mjs",
+    "loadtest": "node scripts/loadtest.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "lint": "eslint .",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
+    "build:widget": "node scripts/build-widget.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.3.0",
+    "@fontsource/sora": "^5.2.5",
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "nodemailer": "^7.0.5",
+    "pg": "^8.16.3",
+    "pino": "^9.7.0",
+    "pino-http": "^10.5.0",
+    "zod": "^4.0.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "autocannon": "^8.0.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "puppeteer-core": "^24.14.0",
+    "supertest": "^7.1.3"
+  }
+}
