@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Chat assistant · Team view</title>
+  <link rel="icon" href="/brand/logo.svg">
+  <link rel="stylesheet" href="/fonts/sora.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <section id="login" class="login" hidden>
+    <form class="card" id="login-form">
+      <img src="/brand/logo.svg" alt="" class="logo">
+      <h1>Team sign-in</h1>
+      <p class="muted">Leads, conversations and ratings from the website chat assistant.</p>
+      <label>Email<input name="email" type="email" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn primary" type="submit">Sign in</button>
+      <p class="error" id="login-error" role="alert"></p>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <header class="top">
+      <img src="/brand/logo.svg" alt="" class="logo">
+      <nav class="tabs" role="tablist">
+        <button data-tab="overview" class="on">Overview</button>
+        <button data-tab="leads">Leads</button>
+        <button data-tab="conversations">Conversations</button>
+        <button data-tab="feedback">Feedback</button>
+        <button data-tab="events">Site events</button>
+      </nav>
+      <span class="who" id="who"></span>
+      <button class="btn small" id="logout">Sign out</button>
+    </header>
+
+    <main>
+      <section data-panel="overview">
+        <div class="stats" id="stats"></div>
+        <div class="card kb" id="kb"></div>
+      </section>
+
+      <section data-panel="leads" hidden>
+        <div class="filters">
+          <input id="leads-q" type="search" placeholder="Search name, phone, email, course">
+          <select id="leads-status"><option value="">All statuses</option><option>new</option><option>contacted</option><option>qualified</option><option>enrolled</option><option>closed</option></select>
+          <select id="leads-type"><option value="">All types</option><option value="chat_lead">Chat lead</option><option value="callback">Callback request</option><option value="contact">New chat contact</option><option value="student_support">Student support</option></select>
+        </div>
+        <table class="grid"><thead><tr><th>When</th><th>Type</th><th>Name</th><th>WhatsApp / phone</th><th>Interest</th><th>Notes</th><th>Status</th></tr></thead><tbody id="leads-rows"></tbody></table>
+        <button class="btn more" id="leads-more" hidden>Load more</button>
+      </section>
+
+      <section data-panel="conversations" hidden>
+        <div class="split">
+          <div>
+            <div class="filters"><input id="conv-q" type="search" placeholder="Search name, phone or words in the chat"></div>
+            <ul class="list" id="conv-list"></ul>
+            <button class="btn more" id="conv-more" hidden>Load more</button>
+          </div>
+          <article class="card detail" id="conv-detail"><p class="muted">Pick a conversation to read it.</p></article>
+        </div>
+      </section>
+
+      <section data-panel="feedback" hidden>
+        <div class="filters"><select id="fb-rating"><option value="">All ratings</option><option value="up">👍 Helpful</option><option value="down">👎 Not helpful</option></select></div>
+        <table class="grid"><thead><tr><th>When</th><th>Rating</th><th>Question</th><th>Answer</th><th>Page</th></tr></thead><tbody id="fb-rows"></tbody></table>
+        <button class="btn more" id="fb-more" hidden>Load more</button>
+      </section>
+
+      <section data-panel="events" hidden>
+        <div class="filters"><select id="ev-type"><option value="">All events</option><option>page_view</option><option>enrol_view</option><option>enrol_details</option><option>form</option></select></div>
+        <table class="grid"><thead><tr><th>When</th><th>Event</th><th>Visitor</th><th>Person</th><th>Page / course</th><th>Device</th></tr></thead><tbody id="ev-rows"></tbody></table>
+        <button class="btn more" id="ev-more" hidden>Load more</button>
+      </section>
+    </main>
+  </div>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

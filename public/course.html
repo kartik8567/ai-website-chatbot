@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{course.title}} | {{brand.name}}</title>
+  <meta property="og:title" content="{{course.title}} | {{brand.name}}">
+  <link rel="icon" href="/brand/logo.svg">
+  <style>
+    body { margin: 0; background: #F7F5EF; color: #1E1C19; font: 16px/1.6 system-ui, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 48px 16px; }
+    h1 { font-size: 28px; margin: 0 0 8px; }
+    .kind { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #6E685D; }
+    .logo { height: 40px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/"><img class="logo" src="/brand/logo.svg" alt="{{brand.name}}"></a>
+    <p class="kind">{{course.kind}} · demo course page</p>
+    <h1>{{course.title}}</h1>
+    <p>{{course.about}}</p>
+    <p>On course pages the chat greets visitors with this course's name and course-specific quick replies, and
+      offers the syllabus after 20 seconds.</p>
+  </main>
+  <script src="/widget.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{brand.shortName}} Chatbot Test</title>
+  <link rel="icon" href="/brand/logo.svg">
+  <style>
+    body { margin: 0; background: #F7F5EF; color: #1E1C19; font: 16px/1.6 system-ui, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 48px 16px; }
+    h1 { font-size: 28px; margin: 0 0 8px; }
+    h2 { font-size: 18px; margin: 28px 0 6px; }
+    code { background: #fff; border: 1px solid #E4DECE; border-radius: 6px; padding: 2px 6px; font-size: 14px; }
+    li { margin: 6px 0; }
+    .logo { height: 40px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="logo" src="/brand/logo.svg" alt="{{brand.name}}">
+    <h1>{{brand.advisorTitle}}: test page</h1>
+    <p>This page only exists to try the chat widget (bottom right). "{{brand.widget.enrolLabel}}" on a course card
+      opens that course's enrolment page.</p>
+    <h2>Try asking</h2>
+    <ul>
+      <li>"I'm a Java developer with 3 years' experience, which course should I take?" (course cards)</li>
+      <li>"What's in the AI Engineer syllabus?" (answered from the course page)</li>
+      <li>"I want to enrol in the AI Engineer Program" (enrolment box)</li>
+      <li>"I want to talk to a person" (WhatsApp, call, email and callback form)</li>
+      <li>"I paid but can't log in" (support handover)</li>
+      <li>"Write my Python homework" (it should politely decline)</li>
+    </ul>
+    <h2>Proactive messages</h2>
+    <ul>
+      <li>Welcome nudge: 8 seconds after your first visit.</li>
+      <li>Exit intent: move the mouse out of the top of the window.</li>
+      <li>Syllabus offer: 20 seconds on any course page, e.g. <a href="/courses/ai-engineer-course">/courses/ai-engineer-course</a>.</li>
+    </ul>
+    <h2>Team view</h2>
+    <p>Leads, conversations and ratings: <a href="/admin/">/admin/</a>.</p>
+  </main>
+  <script src="/widget.js" defer></script>
+</body>
+</html>

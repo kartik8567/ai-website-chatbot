@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{brand.shortName}} Bot Preview</title>
+  <style>
+    body { margin: 0; background: #F7F5EF; color: #1E1C19; font: 16px/1.6 system-ui, sans-serif; }
+    main { max-width: 680px; margin: 0 auto; padding: 48px 16px; }
+    h1 { font-size: 28px; margin: 0 0 8px; }
+    ol li { margin: 10px 0; }
+    .bm { display: inline-block; padding: 12px 18px; border-radius: 12px; background: #D63B2F; color: #fff;
+          font-weight: 700; text-decoration: none; cursor: grab; }
+    .note { background: #fff; border: 1px solid #E4DECE; border-radius: 12px; padding: 12px 14px; font-size: 14px; color: #6E685D; }
+    code { background: #fff; border: 1px solid #E4DECE; border-radius: 6px; padding: 2px 6px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Preview the chatbot on your live site</h1>
+    <p>This shows the {{brand.advisorTitle}} on {{brand.siteUrl}} <b>in your browser only</b>.
+      Any existing chat widget is hidden for you; every other visitor still sees the live site unchanged.</p>
+    <ol>
+      <li>Show your bookmarks bar (Ctrl + Shift + B).</li>
+      <li>Drag this button onto the bookmarks bar:<br><br>
+        <a class="bm" id="bm" href="#">{{brand.shortName}} Bot Preview</a></li>
+      <li>Open <a href="{{brand.siteUrl}}" target="_blank" rel="noopener">{{brand.siteUrl}}</a>
+        and click the bookmark. The chat button appears bottom right.</li>
+      <li>Click it again after moving to another page (a bookmark only lasts for the current page).</li>
+    </ol>
+    <p class="note">The site's origin must be in <code>ALLOWED_ORIGINS</code> for the chat to answer there.</p>
+  </main>
+  <script src="/demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" role="img" aria-label="Brightpath Academy">
+  <defs>
+    <linearGradient id="g" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="22" fill="#1c2468"/>
+  <path d="M10 33 C17 30 22 22 25 14 C27 20 31 25 38 27" fill="none" stroke="url(#g)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="25" cy="13" r="4" fill="#fbbf24"/>
+  <text x="54" y="22" font-family="Sora, system-ui, sans-serif" font-size="19" font-weight="700" fill="#1c2468">Brightpath</text>
+  <text x="54" y="39" font-family="Sora, system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="2.2" fill="#6b7191">ACADEMY</text>
+</svg>

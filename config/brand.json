@@ -1,0 +1,221 @@
+{
+  "$comment": "Every brand-specific string, colour, contact, course and URL lives here. Brightpath Academy is a fictional demo brand.",
+  "name": "Brightpath Academy",
+  "shortName": "Brightpath",
+  "tagline": "a live online academy for AI, data, cloud and software careers",
+  "siteUrl": "https://www.brightpath.example",
+  "domain": "brightpath.example",
+  "logo": "/brand/logo.svg",
+  "botName": "Brightpath Assistant",
+  "advisorTitle": "Brightpath Course Advisor",
+  "timezone": "Asia/Kolkata",
+  "timezoneLabel": "IST",
+  "locale": "en-IN",
+  "currency": {
+    "code": "INR",
+    "symbol": "₹",
+    "locale": "en-IN"
+  },
+  "notifyEmail": "admissions@brightpath.example",
+  "mailFrom": "Brightpath Assistant <assistant@brightpath.example>",
+  "contact": {
+    "whatsapp": "915550100199",
+    "primaryTel": "+915550100199",
+    "primaryLabel": "+91 55501 00199",
+    "primaryRegion": "India",
+    "secondaryTel": "+15550100199",
+    "secondaryLabel": "+1 (555) 010-0199",
+    "secondaryRegion": "US",
+    "email": "hello@brightpath.example"
+  },
+  "links": {
+    "allCourses": "https://www.brightpath.example/courses",
+    "faq": "https://www.brightpath.example/faq",
+    "webinars": "https://www.brightpath.example/webinars",
+    "careerSupport": "https://www.brightpath.example/career-support",
+    "privacy": "/privacy.html"
+  },
+  "colors": {
+    "ink": "#1c2468",
+    "accent": "#3d48b0",
+    "focus": "#6366f1",
+    "text": "#1f2440",
+    "muted": "#6b7191",
+    "panelTop": "#e3eaf5",
+    "panelMid": "#eef2f9",
+    "panelBottom": "#f8f9fc",
+    "ring": [
+      "#22d3ee",
+      "#3b82f6",
+      "#8b5cf6",
+      "#ec4899"
+    ]
+  },
+  "font": {
+    "family": "Sora",
+    "cssUrl": "fonts/sora.css"
+  },
+  "widget": {
+    "storageKey": "bp-chat-v2",
+    "defaultCountryCode": "+91",
+    "coursePagePattern": "^/courses/[^/]+$",
+    "avoidSelector": "#bp-finder",
+    "launcherTip": "Hi! Ask me anything ✨",
+    "greeting": "Welcome to Brightpath! 🎓\n\nWe run live, instructor-led AI, Data, Cloud and Software courses with real projects and career support.\n\nWhat can I help you with?",
+    "heroTitle": "Hey there! 👋",
+    "heroText": "I'm your Brightpath assistant. Ask me about courses, fees, batches or which course fits you.",
+    "chips": [
+      [
+        "Find my course 🎓",
+        "Help me find the right course"
+      ],
+      [
+        "Fees & EMI 💰",
+        "What are the fees, and can I pay in EMI?"
+      ],
+      [
+        "Batch dates 📅",
+        "When do the next batches start?"
+      ],
+      [
+        "Free masterclass 🎟️",
+        "Tell me about your free masterclass / webinar"
+      ],
+      [
+        "Certificates 🏅",
+        "Do I get a certificate, and which exams do your courses prepare me for?"
+      ],
+      [
+        "Talk to an advisor",
+        "__contact__"
+      ]
+    ],
+    "teasers": {
+      "welcome": "Hi 👋 Planning your next career move in AI, data or software? I can help you pick the right live course in under a minute.",
+      "course": "📘 Want the full week-by-week syllabus, fees and EMI options for this course? I can walk you through it right here.",
+      "exit": "Before you go 👋 Want the syllabus, fees and next batch date? I can answer in seconds, or our team can WhatsApp them to you."
+    },
+    "enrolLabel": "Enrol now"
+  },
+  "courses": [
+    {
+      "handle": "ai-engineer-course",
+      "title": "AI Engineer Program: LLMs, RAG & AI Agents",
+      "kind": "Course",
+      "price": 41500,
+      "compareAt": 52500,
+      "url": "https://www.brightpath.example/courses/ai-engineer-course",
+      "image": "/brand/courses/ai-engineer-course.svg",
+      "about": "16-week live weekend program. Python, LLM APIs, prompt design, retrieval-augmented generation, AI agents with tool use, evaluation and deployment. 6 portfolio projects. No prior coding needed: it starts with Python. Next batch Saturday 6 February 2027."
+    },
+    {
+      "handle": "applied-ml-engineer-course",
+      "title": "Applied Machine Learning Engineer Program",
+      "kind": "Course",
+      "price": 46500,
+      "compareAt": 61500,
+      "url": "https://www.brightpath.example/courses/applied-ml-engineer-course",
+      "image": "/brand/courses/applied-ml-engineer-course.svg",
+      "about": "20-week live program for people who already code. Classical ML, deep learning, MLOps, model serving, monitoring and a capstone deployed to the cloud. 8 projects. Next batch Sunday 7 February 2027."
+    },
+    {
+      "handle": "genai-developer-course",
+      "title": "Generative AI Developer Course",
+      "kind": "Course",
+      "price": 25500,
+      "compareAt": null,
+      "url": "https://www.brightpath.example/courses/genai-developer-course",
+      "image": "/brand/courses/genai-developer-course.svg",
+      "about": "8-week live course for working developers: LLM APIs, structured outputs, RAG, function calling and shipping a GenAI feature to production. Batch starts February 2027."
+    },
+    {
+      "handle": "data-analyst-course",
+      "title": "Data Analyst Program: Excel, SQL, Power BI & Python",
+      "kind": "Course",
+      "price": 19500,
+      "compareAt": 24500,
+      "url": "https://www.brightpath.example/courses/data-analyst-course",
+      "image": "/brand/courses/data-analyst-course.svg",
+      "about": "12-week live program for beginners: Excel, SQL, Power BI dashboards, Python with pandas and storytelling with data. Prepares for Microsoft PL-300. Batch starts February 2027."
+    },
+    {
+      "handle": "data-engineer-course",
+      "title": "Data Engineer Program: SQL, Spark, Airflow & dbt",
+      "kind": "Course",
+      "price": 31500,
+      "compareAt": null,
+      "url": "https://www.brightpath.example/courses/data-engineer-course",
+      "image": "/brand/courses/data-engineer-course.svg",
+      "about": "14-week live program: data modelling, advanced SQL, Python pipelines, Apache Spark, Airflow orchestration, dbt and cloud warehouses. 5 projects. Batch starts February 2027."
+    },
+    {
+      "handle": "cloud-devops-course",
+      "title": "Cloud & DevOps Engineer Program (AWS, Docker, Kubernetes)",
+      "kind": "Course",
+      "price": 29000,
+      "compareAt": null,
+      "url": "https://www.brightpath.example/courses/cloud-devops-course",
+      "image": "/brand/courses/cloud-devops-course.svg",
+      "about": "12-week live program: Linux, networking, AWS core services, Docker, Kubernetes, Terraform, CI/CD and monitoring. Prepares for AWS Solutions Architect Associate (SAA-C03). Batch starts February 2027."
+    },
+    {
+      "handle": "full-stack-web-course",
+      "title": "Full-Stack Web Developer Program (React, Node.js, PostgreSQL)",
+      "kind": "Course",
+      "price": 27500,
+      "compareAt": null,
+      "url": "https://www.brightpath.example/courses/full-stack-web-course",
+      "image": "/brand/courses/full-stack-web-course.svg",
+      "about": "16-week live program: HTML, CSS, JavaScript, React, Node.js, Express, PostgreSQL, testing and deployment. 4 portfolio apps. Batch starts February 2027."
+    },
+    {
+      "handle": "python-foundations-course",
+      "title": "Python Foundations (Beginner)",
+      "kind": "Course",
+      "price": 5900,
+      "compareAt": null,
+      "url": "https://www.brightpath.example/courses/python-foundations-course",
+      "image": "/brand/courses/python-foundations-course.svg",
+      "about": "4-week live beginner course: Python syntax, data types, functions, files, APIs and small automation scripts. A good first step before the AI Engineer or Data Analyst program. Batch starts January 2027."
+    },
+    {
+      "handle": "interview-prep-addon",
+      "title": "Interview Prep Add-on: Mock Interviews & Resume Review",
+      "kind": "Add-on",
+      "price": 3900,
+      "compareAt": null,
+      "url": "https://www.brightpath.example/courses/interview-prep-addon",
+      "image": "/brand/courses/interview-prep-addon.svg",
+      "about": "Optional add-on: three 1:1 mock interviews with an industry mentor, resume and LinkedIn review, and a portfolio walkthrough."
+    },
+    {
+      "handle": "sql-bootcamp-addon",
+      "title": "SQL Bootcamp Add-on",
+      "kind": "Add-on",
+      "price": 3900,
+      "compareAt": null,
+      "url": "https://www.brightpath.example/courses/sql-bootcamp-addon",
+      "image": "/brand/courses/sql-bootcamp-addon.svg",
+      "about": "Optional 2-week add-on: SQL from zero to window functions, with 60 graded practice problems."
+    }
+  ],
+  "offers": [
+    {
+      "ends": "2027-01-31T18:29:59Z",
+      "text": "- Current public offer: New Year offer, extra 10% off the AI Engineer and Applied Machine Learning Engineer\n  programs with code NEWYEAR10, applied on the enrolment page. Ends 31 Jan 2027. Only these two programs. Mention it\n  when the visitor asks about fees, offers or discounts for them. Don't work out the discounted price; the\n  enrolment page shows the final amount."
+    }
+  ],
+  "webinars": [
+    {
+      "ends": "2027-01-09T14:30:00Z",
+      "text": "- Next free live webinar: \"Break into AI Engineering in 2027\" with Meera Iyer (lead AI instructor),\n  Sat 9 Jan 2027, 7:00 PM IST, 60 minutes, live online. Free, and everyone who registers gets the recording.\n  Register: https://www.brightpath.example/webinars/ai-engineering"
+    }
+  ],
+  "webinarFooter": "- The Data Analyst and Cloud webinars have no new date yet: visitors register on their pages and get the\n  next date by email first. Never present a past webinar date as upcoming.\n- All webinars: https://www.brightpath.example/webinars",
+  "prompt": {
+    "fitGuidance": "no coding yet → Python Foundations or the AI Engineer Program, which starts with Python; developers who want to ship LLM features fast → Generative AI Developer; people who already code and want production ML → Applied Machine Learning Engineer",
+    "competitors": "other bootcamps, ed-tech platforms and online course marketplaces",
+    "hinglish": true
+  },
+  "kbSiteUrl": "https://www.brightpath.example"
+}
