@@ -1,0 +1,97 @@
+# Full local stack: Postgres 16, Mailpit (catches outgoing email), a one-shot migrate/seed job,
+# the API server and the background worker.
+#   docker compose up --build        then open http://localhost:8202  (admin: http://localhost:8202/admin/)
+name: aichatbot
+
+x-app-env: &app-env
+  NODE_ENV: production
+  PORT: "8202"
+  PUBLIC_BASE_URL: http://localhost:8202
+  DATABASE_URL: postgres://chatbot:chatbot@postgres:5432/aichatbot
+  SESSION_SECRET: ${SESSION_SECRET:-local-compose-session-secret-0123456789abcdef}
+  COOKIE_SECURE: "false"
+  ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8202}
+  SMTP_URL: smtp://mailpit:1025
+  LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  LEAD_WEBHOOK_URL: ${LEAD_WEBHOOK_URL:-}
+  LEAD_WEBHOOK_SECRET: ${LEAD_WEBHOOK_SECRET:-}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  TRUST_PROXY: "loopback"
+  MOCK_LLM_DELAY_MS: ${MOCK_LLM_DELAY_MS:-12}
+  # Raise these for a load test from one machine (see README, "Load test").
+  RATE_CHAT_PER_10MIN: ${RATE_CHAT_PER_10MIN:-40}
+  RATE_CHAT_SESSION_PER_10MIN: ${RATE_CHAT_SESSION_PER_10MIN:-30}
+  RATE_LEAD_PER_10MIN: ${RATE_LEAD_PER_10MIN:-8}
+  RATE_FEEDBACK_PER_10MIN: ${RATE_FEEDBACK_PER_10MIN:-30}
+  RATE_TRACK_PER_10MIN: ${RATE_TRACK_PER_10MIN:-60}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: chatbot
+      POSTGRES_PASSWORD: chatbot
+      POSTGRES_DB: aichatbot
+    ports:
+      - "127.0.0.1:5642:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chatbot -d aichatbot"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8222:8025"
+      - "127.0.0.1:1122:1025"
+
+  migrate:
+    build: .
+    command: ["node", "src/cli/migrate.js", "--kb", "--seed"]
+    environment:
+      <<: *app-env
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@brightpath.example}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-brightpath-demo-2027}
+      ADMIN_NAME: Demo Admin
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build: .
+    command: ["node", "src/server.js"]
+    environment: *app-env
+    ports:
+      - "127.0.0.1:8202:8202"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8202/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    stop_grace_period: 20s
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["node", "src/worker.js"]
+    environment: *app-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      disable: true
+    stop_grace_period: 20s
+    restart: unless-stopped
+
+volumes:
+  pgdata:
