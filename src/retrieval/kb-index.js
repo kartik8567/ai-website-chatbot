@@ -11,6 +11,7 @@ export class KnowledgeIndex {
     this.logger = logger;
     this.pollMs = pollMs;
     this.index = new Bm25Index([]);
+    this.embeddingModel = null; // the embedder that wrote the active build's vectors (null: none)
     this.listener = null;
     this.timer = null;
     this.loading = null;
@@ -32,7 +33,8 @@ export class KnowledgeIndex {
     // Coalesce concurrent reloads.
     this.loading ??= (async () => {
       try {
-        const { version, chunks } = await loadActiveChunks(this.pool);
+        const { version, chunks, embeddingModel } = await loadActiveChunks(this.pool);
+        this.embeddingModel = embeddingModel;
         if (version !== this.index.version || chunks.length !== this.index.size) {
           const t0 = Date.now();
           this.index = new Bm25Index(chunks, { version });

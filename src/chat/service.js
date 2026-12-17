@@ -5,6 +5,7 @@
 //   { t: "..." }          reply text
 //   { ui: {...} }         product cards, enrolment box, contact card
 //   { lead: true }        a sales lead was saved (one per conversation)
+//   { sources: [...] }   the KB chunks the answer drew on (new; the widget ignores it)
 //   { done: true }  or  { error: "..." }
 
 import { formatResults } from "../retrieval/bm25.js";
@@ -12,6 +13,7 @@ import { LlmError } from "../llm/errors.js";
 import { formatMoney } from "./prompt.js";
 import { logChatTurn, saveLead } from "../services/leads.js";
 import { cleanContact, cleanPage, cleanSession, cleanString } from "../util/clean.js";
+import { citeSources } from "./citations.js";
 
 const MAX_MESSAGES = 30;
 const MAX_CHARS = 1500;
@@ -158,8 +160,9 @@ export function retrievalQuery(history) {
 }
 
 export class ChatService {
-  constructor({ pool, provider, index, prompts, brand, env, logger }) {
-    Object.assign(this, { pool, provider, index, prompts, brand, env, logger });
+  /** retriever: hybrid BM25 + vector search (src/retrieval/retriever.js). */
+  constructor({ pool, provider, retriever, prompts, brand, env, logger }) {
+    Object.assign(this, { pool, provider, retriever, prompts, brand, env, logger });
   }
 
   /** Validates a request body. Returns { status, error, needContact? } or { input }. */
@@ -217,8 +220,8 @@ export class ChatService {
     const brand = this.brand;
     switch (block.name) {
       case "search_knowledge": {
-        const results = this.index.search(cleanString(input.query, 200), { limit: 6, perUrl: 3 });
-        ctx.passageIds.push(...results.map((r) => r.id));
+        const results = await this.retriever.search(cleanString(input.query, 200), { limit: 6, perUrl: 3 });
+        ctx.passages.push(...results);
         return formatResults(results, 2200);
       }
       case "show_products": {
@@ -297,16 +300,17 @@ export class ChatService {
     const started = Date.now();
     const catalogue = this.prompts.get();
     const tools = buildTools(this.brand, catalogue.products.map((p) => p.handle));
-    const passages = this.index.search(retrievalQuery(input.history), { limit: 6, perUrl: 3 });
+    const passages = await this.retriever.search(retrievalQuery(input.history), { limit: 6, perUrl: 3 });
     // Per-request context goes after the conversation so the cached system prompt stays identical.
     const messages = [...input.history, { role: "system", content: this.contextMessage(input, passages) }];
     const ctx = {
       send, catalogue, page: input.page, contact: input.contact, session: input.session, leadSaved: input.leadSaved,
-      visitorId: input.visitorId, ip, notes: [], passageIds: passages.map((p) => p.id), tools: [],
+      visitorId: input.visitorId, ip, notes: [], passages: [...passages], tools: [],
     };
     const usage = { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0 };
     let replyText = "";
     let errorText = null;
+    let citations = [];
 
     try {
       for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
@@ -373,6 +377,8 @@ export class ChatService {
         messages.push({ role: "user", content: results });
         send({ t: "\n\n" });
       }
+      citations = citeSources(replyText, ctx.passages);
+      if (citations.length) send({ sources: citations.map(({ score: _s, ...c }) => c) });
       send({ done: true });
     } catch (err) {
       const kind = err instanceof LlmError ? err.kind : "internal";
@@ -405,7 +411,8 @@ export class ChatService {
             question: input.history[input.history.length - 1].content,
             reply: replyText.trim(),
             tools: ctx.tools,
-            passages: ctx.passageIds,
+            passages: [...new Set(ctx.passages.map((p) => p.id))],
+            citations,
             provider: this.provider.name,
             usage,
             latencyMs: Date.now() - started,
@@ -416,6 +423,6 @@ export class ChatService {
         this.logger?.error({ err, requestId }, "saving the conversation failed");
       }
     }
-    return { reply: replyText.trim(), usage, tools: ctx.tools, error: errorText };
+    return { reply: replyText.trim(), usage, tools: ctx.tools, error: errorText, citations };
   }
 }

@@ -101,7 +101,7 @@
       var kb = o.kb || {};
       var types = kb.stats && kb.stats.byType ? Object.keys(kb.stats.byType).map(function (k) { return kb.stats.byType[k] + " " + k; }).join(", ") : "";
       $("#kb").innerHTML = "<h2>Knowledge base</h2><p class=\"muted\">" +
-        (kb.buildId ? "Build #" + esc(kb.buildId) + " · " + esc(kb.chunks) + " passages loaded (" + esc(types) + ") · built " + esc(when(kb.builtAt)) : "No build yet: run npm run kb:build.") + "</p>";
+        (kb.buildId ? "Build #" + esc(kb.buildId) + " · " + esc(kb.chunks) + " passages loaded (" + esc(types) + ")" + (kb.embeddingModel ? " · vectors: " + esc(kb.embeddingModel) : " · BM25 only") + " · built " + esc(when(kb.builtAt)) : "No build yet: run npm run kb:build.") + "</p>";
     });
   }
 
@@ -164,8 +164,12 @@
       }).join("");
       var turns = c.turns.map(function (t) {
         var tools = (t.tools || []).map(function (x) { return x.name; }).join(", ");
+        var cites = (t.citations || []).map(function (x) {
+          return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener" title="chunk #' + esc(x.id) + '">' + esc([x.title, x.section].filter(Boolean).join(" › ")) + "</a>";
+        }).join("; ");
         return "<li>" + esc(when(t.created_at)) + " · " + esc(t.latency_ms) + " ms · " + esc(t.input_tokens) + " in / " + esc(t.output_tokens) +
-          " out tokens" + (tools ? " · tools: " + esc(tools) : "") + (t.error ? " · error: " + esc(t.error) : "") + "</li>";
+          " out tokens" + (tools ? " · tools: " + esc(tools) : "") + (t.error ? " · error: " + esc(t.error) : "") +
+          (cites ? '<br><span class="muted">sources: ' + cites + "</span>" : "") + "</li>";
       }).join("");
       var leads = c.leads.map(function (l) { return '<span class="pill ' + esc(l.type) + '">' + esc(TYPE[l.type]) + "</span>"; }).join(" ");
       $("#conv-detail").innerHTML = "<h2>" + esc(c.visitor_name || "Anonymous visitor") + "</h2>" +

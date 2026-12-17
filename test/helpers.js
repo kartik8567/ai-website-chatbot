@@ -9,6 +9,8 @@ import { createPool } from "../src/db/pool.js";
 import { migrate } from "../src/db/migrate.js";
 import { buildKnowledgeBase } from "../src/kb/store.js";
 import { KnowledgeIndex } from "../src/retrieval/kb-index.js";
+import { HashEmbedder } from "../src/retrieval/embedder.js";
+import { PgVectorStore, Retriever } from "../src/retrieval/retriever.js";
 import { PromptBuilder } from "../src/chat/prompt.js";
 import { ChatService } from "../src/chat/service.js";
 import { MockProvider } from "../src/llm/mock.js";
@@ -42,6 +44,9 @@ export async function resetData(pool) {
   );
 }
 
+/** Tests use the deterministic hash embedder: no model download, identical vectors everywhere. */
+export const embedder = new HashEmbedder();
+
 let kbReady = false;
 /** Pool + migrated schema + an active KB build. */
 export async function setupDb(env = testEnv()) {
@@ -50,14 +55,16 @@ export async function setupDb(env = testEnv()) {
   await migrate(pool, logger);
   await resetData(pool);
   if (!kbReady) {
-    const { rows } = await pool.query("SELECT count(*)::int AS n FROM kb_builds WHERE is_active");
-    if (!rows[0].n) await buildKnowledgeBase(pool, { markdownDir: env.KNOWLEDGE_DIR, brandName: "Brightpath Academy" });
+    const { rows } = await pool.query("SELECT embedding_model FROM kb_builds WHERE is_active");
+    if (rows[0]?.embedding_model !== embedder.name) {
+      await buildKnowledgeBase(pool, { markdownDir: env.KNOWLEDGE_DIR, brandName: "Brightpath Academy", embedder });
+    }
     kbReady = true;
   }
   return { pool, logger };
 }
 
-/** A full app over the test database. Returns { app, pool, env, brand, index, close }. */
+/** A full app over the test database. Returns { app, pool, env, brand, index, retriever, close }. */
 export async function setupApp(overrides = {}) {
   const env = testEnv(overrides);
   const { pool, logger } = await setupDb(env);
@@ -66,11 +73,12 @@ export async function setupApp(overrides = {}) {
   await index.reload();
   const provider = new MockProvider({ delayMs: 0 });
   const prompts = new PromptBuilder(brand, env.KNOWLEDGE_DIR);
-  const chat = new ChatService({ pool, provider, index, prompts, brand, env, logger });
+  const retriever = new Retriever({ index, embedder, vectorStore: new PgVectorStore(pool), mode: env.RETRIEVAL_MODE, logger });
+  const chat = new ChatService({ pool, provider, retriever, prompts, brand, env, logger });
   const shutdown = shutdownTracker();
   const app = createApp({ env, brand, pool, logger, chat, index, shutdown });
   return {
-    app, pool, env, brand, index, chat, shutdown, logger,
+    app, pool, env, brand, index, retriever, chat, shutdown, logger,
     async close() {
       await index.stop();
       await pool.end();

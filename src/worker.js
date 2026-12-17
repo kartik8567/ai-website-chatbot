@@ -6,6 +6,7 @@ import { createLogger } from "./logger.js";
 import { createPool } from "./db/pool.js";
 import { createMailer } from "./mail/mailer.js";
 import { createHandlers } from "./jobs/handlers.js";
+import { createEmbedder } from "./retrieval/embedder.js";
 import { Worker } from "./jobs/worker.js";
 
 let env;
@@ -27,7 +28,7 @@ if (env.KB_REBUILD_INTERVAL_HOURS > 0) schedules.push({ kind: "kb.rebuild", ever
 const worker = new Worker({
   pool,
   logger,
-  handlers: createHandlers({ pool, env, brand, mailer, logger }),
+  handlers: createHandlers({ pool, env, brand, mailer, logger, embedder: createEmbedder(env, logger) }),
   concurrency: env.WORKER_CONCURRENCY,
   pollMs: env.WORKER_POLL_MS,
   schedules,

@@ -1,10 +1,15 @@
-// Turns documents (markdown-ish text with "## " headings) into retrieval chunks of ~220–420 words,
-// and HTML pages into that text. Same rules as the original crawler.
+// Turns documents (markdown with #/##/### headings) into retrieval chunks, and HTML pages into that text.
+//
+// Heading-aware: every chunk knows its heading path ("Fees › EMI"), small sibling sections are packed
+// together up to ~220 words, and a section longer than 420 words is split into windows that overlap by
+// ~50 words, so a fact that straddles a boundary is still whole in at least one chunk.
 
 import { createHash } from "node:crypto";
 
 export const TARGET_WORDS = 220;
 export const MAX_WORDS = 420;
+export const OVERLAP_WORDS = 50;
+const MIN_WORDS = 12;
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—",
   rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', hellip: "…", middot: "·", rarr: "→", larr: "←",
@@ -24,7 +29,8 @@ export function htmlToText(html) {
       // Site headers, menus and footers sometimes sit inside <main>.
       .replace(/<(header|nav|footer)\b[\s\S]*?<\/\1>/gi, " ")
       .replace(/<!--[\s\S]*?-->/g, " ")
-      .replace(/<h[1-4][^>]*>([\s\S]*?)<\/h[1-4]>/gi, (_, t) => `\n\n## ${t.replace(/<[^>]+>/g, " ")}\n`)
+      // h1/h2 become "##", h3/h4 "###", so the chunker keeps the page's heading structure.
+      .replace(/<h([1-4])[^>]*>([\s\S]*?)<\/h\1>/gi, (_, l, t) => `\n\n${Number(l) <= 2 ? "##" : "###"} ${t.replace(/<[^>]+>/g, " ")}\n`)
       .replace(/<li[^>]*>/gi, "\n- ")
       .replace(/<(td|th)[^>]*>/gi, " | ")
       .replace(/<(br|p|div|tr|section|article|summary|details|dt|dd|blockquote)\b[^>]*>/gi, "\n")
@@ -32,7 +38,7 @@ export function htmlToText(html) {
   )
     .replace(/[ \t\u00a0]+/g, " ")
     .replace(/ *\n */g, "\n")
-    .replace(/^## *$/gm, "")
+    .replace(/^#{1,6} *$/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
@@ -60,40 +66,101 @@ export function words(s) {
   return s.split(/\s+/).filter(Boolean).length;
 }
 
-export function chunkDoc({ url, title, type, text }) {
-  const sections = [];
-  let cur = { heading: "", body: [] };
-  for (const line of text.split("\n")) {
-    if (line.startsWith("## ")) {
-      if (cur.body.length || cur.heading) sections.push(cur);
-      cur = { heading: line.slice(3).trim(), body: [] };
-    } else if (line.trim()) {
-      cur.body.push(line.trim());
+/** Splits text into sections: { path: ["H2", "H3"], lines: [...] }. "# Title" lines are the document title. */
+export function sections(text) {
+  const out = [];
+  const path = [];
+  let cur = { path: [], lines: [] };
+  for (const raw of String(text).split("\n")) {
+    const line = raw.trim();
+    const h = line.match(/^(#{1,6})\s+(.+)$/);
+    if (h) {
+      if (cur.lines.length) out.push(cur);
+      const level = h[1].length;
+      if (level > 1) {
+        path.length = level - 2;
+        path[level - 2] = h[2].trim();
+      } else path.length = 0;
+      cur = { path: path.filter(Boolean), lines: [] };
+    } else if (line) {
+      cur.lines.push(...splitLongLine(line));
     }
   }
-  sections.push(cur);
+  if (cur.lines.length) out.push(cur);
+  return out;
+}
 
-  // Merge small sections forward; split large ones by lines.
+/** A single line longer than a chunk (a wall of text) is cut at sentence ends. */
+function splitLongLine(line) {
+  if (words(line) <= MAX_WORDS / 2) return [line];
+  const out = [];
+  let buf = "";
+  for (const sentence of line.split(/(?<=[.!?])\s+/)) {
+    if (buf && words(buf) + words(sentence) > MAX_WORDS / 2) {
+      out.push(buf);
+      buf = "";
+    }
+    buf = buf ? `${buf} ${sentence}` : sentence;
+  }
+  if (buf) out.push(buf);
+  return out;
+}
+
+/** Windows of at most MAX_WORDS over lines, each starting ~OVERLAP_WORDS before the previous one ended. */
+export function overlappingWindows(lines, max = MAX_WORDS, overlap = OVERLAP_WORDS) {
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    let n = 0;
+    let j = i;
+    while (j < lines.length && (j === i || n + words(lines[j]) <= max)) n += words(lines[j++]);
+    out.push(lines.slice(i, j));
+    if (j >= lines.length) break;
+    let back = j;
+    let carried = 0;
+    while (back > i + 1 && carried < overlap) carried += words(lines[--back]);
+    i = back;
+  }
+  return out;
+}
+
+export function chunkDoc({ url, title, type, text }) {
   const chunks = [];
-  let buf = { headings: [], lines: [] };
-  const flush = () => {
-    const body = buf.lines.join("\n").trim();
-    if (words(body) >= 12) {
-      chunks.push({ url, title, type, section: buf.headings.filter(Boolean).slice(0, 3).join(" › "), text: body });
-    }
-    buf = { headings: [], lines: [] };
+  const label = (paths) => [...new Set(paths.map((p) => p.join(" › ")).filter(Boolean))].slice(0, 3).join(" · ");
+  const emit = (paths, lines) => {
+    const body = lines.join("\n").trim();
+    if (words(body) >= MIN_WORDS) chunks.push({ url, title, type, section: label(paths), text: body });
   };
-  for (const s of sections) {
-    const lines = s.heading ? [`${s.heading}:`, ...s.body] : s.body;
-    for (const line of lines) {
-      if (words(buf.lines.join(" ")) + words(line) > MAX_WORDS) flush();
-      if (!buf.lines.length || line === `${s.heading}:`) buf.headings.push(s.heading);
-      buf.lines.push(line);
+  // Each section's text starts with its own heading so the words are searchable inside the chunk too.
+  const withHeading = (s) => (s.path.length ? [`${s.path[s.path.length - 1]}:`, ...s.lines] : s.lines);
+
+  let buf = { paths: [], lines: [] };
+  const flush = () => {
+    if (buf.lines.length) emit(buf.paths, buf.lines);
+    buf = { paths: [], lines: [] };
+  };
+  for (const s of sections(text)) {
+    const lines = withHeading(s);
+    const n = words(lines.join(" "));
+    if (n > MAX_WORDS) {
+      flush();
+      const head = s.path.length ? lines[0] : null;
+      for (const w of overlappingWindows(head ? lines.slice(1) : lines)) emit([s.path], head ? [head, ...w] : w);
+      continue;
     }
+    // Pack small consecutive sections together (each keeps its heading line) up to the target size.
+    if (buf.lines.length && words(buf.lines.join(" ")) + n > MAX_WORDS) flush();
+    buf.paths.push(s.path);
+    buf.lines.push(...lines);
     if (words(buf.lines.join(" ")) >= TARGET_WORDS) flush();
   }
   flush();
   return chunks;
+}
+
+/** The text that gets embedded: where the chunk sits ("Title › Section") plus the chunk itself. */
+export function embeddingText(c) {
+  return `${[c.title, c.section].filter(Boolean).join(" › ")}\n${c.text}`;
 }
 
 /** Drops boilerplate that repeats across many pages (CTAs, footers, newsletter boxes) and exact duplicates. */

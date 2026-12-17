@@ -49,7 +49,7 @@ export function signWebhook(secret, body, timestamp) {
   return "sha256=" + createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");
 }
 
-export function createHandlers({ pool, env, brand, mailer, logger, fetchImpl = fetch }) {
+export function createHandlers({ pool, env, brand, mailer, logger, embedder, fetchImpl = fetch }) {
   return {
     async "lead.notify"({ leadId }) {
       const lead = await loadLead(pool, leadId);
@@ -85,6 +85,7 @@ export function createHandlers({ pool, env, brand, mailer, logger, fetchImpl = f
         brandName: brand.name,
         fetchImpl,
         logger,
+        embedder,
       });
     },
 

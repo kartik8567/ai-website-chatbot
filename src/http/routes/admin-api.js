@@ -78,7 +78,7 @@ export function adminApi({ pool, env, logger, index }) {
         (SELECT count(*) FROM jobs WHERE status = 'dead') AS jobs_dead,
         (SELECT coalesce(round(avg(latency_ms)), 0) FROM chat_turns WHERE created_at > now() - interval '7 days') AS avg_latency_ms`);
     const build = await activeBuild(pool);
-    res.json({ ...rows[0], kb: { buildId: build?.id ?? null, chunks: index.size, stats: build?.stats ?? null, builtAt: build?.finished_at ?? null } });
+    res.json({ ...rows[0], kb: { buildId: build?.id ?? null, chunks: index.size, stats: build?.stats ?? null, embeddingModel: build?.embedding_model ?? null, builtAt: build?.finished_at ?? null } });
   });
 
   router.get("/leads", async (req, res) => {
@@ -127,7 +127,7 @@ export function adminApi({ pool, env, logger, index }) {
     const { rows } = await pool.query("SELECT * FROM conversations WHERE id = $1", [id]);
     if (!rows[0]) return res.status(404).json({ error: "Conversation not found" });
     const turns = await pool.query(
-      `SELECT id, question, reply, tools, passages, provider, input_tokens, output_tokens, latency_ms, error, created_at
+      `SELECT id, question, reply, tools, passages, citations, provider, input_tokens, output_tokens, latency_ms, error, created_at
          FROM chat_turns WHERE conversation_id = $1 ORDER BY id`,
       [id],
     );

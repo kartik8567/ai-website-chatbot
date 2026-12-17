@@ -4,7 +4,7 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { setupDb } from "./helpers.js";
+import { embedder, setupDb } from "./helpers.js";
 import { sitemapDocs } from "../src/kb/sources.js";
 import { activeBuild, buildKnowledgeBase, loadActiveChunks } from "../src/kb/store.js";
 import { KnowledgeIndex } from "../src/retrieval/kb-index.js";
@@ -54,7 +54,7 @@ after(async () => {
   server.closeAllConnections();
   server.close();
   // Leave the shared test database with the normal markdown knowledge base active.
-  await buildKnowledgeBase(pool, { markdownDir: "knowledge", brandName: "Brightpath Academy" });
+  await buildKnowledgeBase(pool, { markdownDir: "knowledge", brandName: "Brightpath Academy", embedder });
   await pool.end();
 });
 

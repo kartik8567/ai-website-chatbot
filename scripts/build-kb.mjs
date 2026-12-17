@@ -4,6 +4,7 @@
 //   node scripts/build-kb.mjs --sitemap https://site/sitemap.xml   # crawl the site too
 //   KB_SITEMAP_URL=... node scripts/build-kb.mjs           # same, from the environment
 //   node scripts/build-kb.mjs --dry-run                    # print stats, write nothing
+//   node scripts/build-kb.mjs --no-embed                   # BM25 only (no vectors)
 //
 // In production the worker runs the same build on a schedule (KB_REBUILD_INTERVAL_HOURS).
 
@@ -14,6 +15,7 @@ import { createPool } from "../src/db/pool.js";
 import { buildKnowledgeBase } from "../src/kb/store.js";
 import { markdownDocs } from "../src/kb/sources.js";
 import { chunkDoc, dedupeChunks } from "../src/kb/chunker.js";
+import { createEmbedder } from "../src/retrieval/embedder.js";
 
 const arg = (name) => {
   const i = process.argv.indexOf(name);
@@ -38,6 +40,7 @@ try {
     sitemapUrl: arg("--sitemap") || env.KB_SITEMAP_URL || undefined,
     brandName: brand.name,
     logger,
+    embedder: process.argv.includes("--no-embed") ? undefined : createEmbedder(env, logger),
   });
   console.log(`build ${buildId} active:`, stats);
   for (const f of failed) console.warn("skipped", f.url, f.error);

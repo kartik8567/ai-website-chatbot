@@ -52,6 +52,15 @@ const schema = z
     LEAD_WEBHOOK_URL: z.string().optional().default(""),
     LEAD_WEBHOOK_SECRET: z.string().optional().default(""),
 
+    // Retrieval: "hybrid" = BM25 + pgvector merged with reciprocal rank fusion; "bm25" or "vector" alone.
+    RETRIEVAL_MODE: z.enum(["hybrid", "bm25", "vector"]).default("hybrid"),
+    // Embedder: "fake" = deterministic feature hashing (tests, no download); "local" = a small ONNX model run
+    // in-process with transformers.js (baked into the Docker image, no network at runtime).
+    EMBEDDER: z.enum(["fake", "local"]).default("fake"),
+    EMBEDDING_MODEL: z.string().default("Xenova/bge-small-en-v1.5"),
+    EMBEDDING_CACHE_DIR: z.string().optional().default(""),
+    EMBEDDING_ALLOW_DOWNLOAD: bool.default(false),
+
     KB_SITEMAP_URL: z.string().optional().default(""),
     KB_REBUILD_INTERVAL_HOURS: z.coerce.number().min(0).default(0),
     WORKER_POLL_MS: z.coerce.number().int().min(50).default(1000),

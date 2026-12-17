@@ -79,8 +79,8 @@ export async function logChatTurn(pool, chat, turn) {
     const conversationId = rows[0].id;
     await db.query(
       `INSERT INTO chat_turns (conversation_id, request_id, question, reply, tools, passages, provider,
-                               input_tokens, output_tokens, cache_read_tokens, latency_ms, error)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+                               input_tokens, output_tokens, cache_read_tokens, latency_ms, error, citations)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
       [
         conversationId,
         turn.requestId || null,
@@ -94,6 +94,7 @@ export async function logChatTurn(pool, chat, turn) {
         turn.usage?.cache_read_input_tokens || 0,
         turn.latencyMs || 0,
         turn.error || null,
+        JSON.stringify(turn.citations || []),
       ],
     );
     return conversationId;
